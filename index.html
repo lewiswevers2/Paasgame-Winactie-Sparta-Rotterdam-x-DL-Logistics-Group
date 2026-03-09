@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paas Eieren Vangen</title>
+    <style>
+        :root {
+            --color-sparta-red: #e30613;
+            --color-sparta-red-dark: #b10510;
+            --color-sparta-white: #ffffff;
+            --color-bg-primary: #fff5f7;
+            --color-bg-secondary: #ffe4e9;
+            --color-text-primary: #2d1b3d;
+            --color-accent-1: #e30613;
+            --color-accent-2: #feca57;
+            --color-accent-3: #48dbfb;
+            --color-accent-4: #1dd1a1;
+            --color-success: #10ac84;
+            --color-danger: #ee5a6f;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, var(--color-bg-primary) 0%, var(--color-bg-secondary) 100%);
+            min-height: 100vh;
+            color: var(--color-text-primary);
+            margin: 0;
+            padding: 0;
+        }
+
+        .game-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: var(--color-accent-1);
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat-box {
+            background: white;
+            padding: 15px 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            min-width: 120px;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--color-accent-1);
+        }
+
+        .game-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            height: 500px;
+            background: linear-gradient(180deg, #87ceeb 0%, #98d8e8 100%);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            border: 4px solid var(--color-sparta-red);
+        }
+
+        .logo-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 40px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .logo-container img {
+            height: 70px;
+            width: auto;
+            opacity: 0.9;
+        }
+
+        .cloud {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 100px;
+            animation: floatCloud 20s linear infinite;
+        }
+
+        .cloud::before,
+        .cloud::after {
+            content: '';
+            position: absolute;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 100px;
+        }
+
+        .cloud-1 {
+            width: 80px;
+            height: 30px;
+            top: 20%;
+            left: -100px;
+        }
+
+        .cloud-1::before {
+            width: 40px;
+            height: 40px;
+            top: -20px;
+            left: 15px;
+        }
+
+        .cloud-1::after {
+            width: 50px;
+            height: 35px;
+            top: -15px;
+            right: 10px;
+        }
+
+        .cloud-2 {
+            width: 60px;
+            height: 25px;
+            top: 50%;
+            left: -80px;
+            animation-delay: -10s;
+            animation-duration: 25s;
+        }
+
+        .cloud-2::before {
+            width: 30px;
+            height: 30px;
+            top: -15px;
+            left: 10px;
+        }
+
+        .cloud-2::after {
+            width: 40px;
+            height: 28px;
+            top: -12px;
+            right: 8px;
+        }
+
+        @keyframes floatCloud {
+            from {
+                transform: translateX(0);
+            }
+            to {
+                transform: translateX(700px);
+            }
+        }
+
+        .combo-counter {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(227, 6, 19, 0.95);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            display: none;
+            z-index: 50;
+            animation: pulse 0.5s ease;
+        }
+
+        .combo-counter.show {
+            display: block;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .points-popup {
+            position: absolute;
+            color: white;
+            font-weight: bold;
+            font-size: 1.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            pointer-events: none;
+            animation: floatUp 1s ease-out forwards;
+            z-index: 60;
+        }
+
+        @keyframes floatUp {
+            from {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateY(-80px);
+            }
+        }
+
+        .power-up {
+            position: absolute;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            animation: fall linear, spin 2s linear infinite;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            cursor: pointer;
+        }
+
+        .power-up-slow {
+            background: linear-gradient(135deg, #2d3436 0%, #636e72 100%);
+            border: 3px solid #e30613;
+        }
+
+        .power-up-magnet {
+            background: linear-gradient(135deg, #2d3436 0%, #636e72 100%);
+            border: 3px solid #e30613;
+        }
+
+        .power-up-double {
+            background: linear-gradient(135deg, #2d3436 0%, #636e72 100%);
+            border: 3px solid #e30613;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .active-power {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            z-index: 70;
+            display: none;
+        }
+
+        .active-power.show {
+            display: block;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--color-sparta-red);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .target-banner {
+            background: linear-gradient(135deg, var(--color-sparta-red) 0%, var(--color-sparta-red-dark) 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(227, 6, 19, 0.3);
+        }
+
+        .target-banner h2 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        .target-banner p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+
+        .basket {
+            position: absolute;
+            bottom: 10px;
+            width: 80px;
+            height: 60px;
+            background: linear-gradient(180deg, #8b4513 0%, #654321 100%);
+            border-radius: 10px 10px 30px 30px;
+            cursor: pointer;
+            border: 3px solid #5a3311;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        .basket::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 10px;
+            right: 10px;
+            height: 20px;
+            background: #8b4513;
+            border-radius: 10px 10px 0 0;
+            border: 2px solid #5a3311;
+        }
+
+        .egg {
+            position: absolute;
+            width: 40px;
+            height: 50px;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+            animation: fall linear;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+
+        @keyframes fall {
+            from {
+                top: -60px;
+                transform: rotate(0deg);
+            }
+            to {
+                top: 100%;
+                transform: rotate(360deg);
+            }
+        }
+
+        .egg-gold {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 25%, #ffb700 50%, #ffd700 75%, #ffed4e 100%);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2), 0 0 20px rgba(255, 215, 0, 0.6);
+            animation: fall linear, shimmer 1.5s ease-in-out infinite;
+        }
+
+        .egg-silver {
+            background: linear-gradient(135deg, #c0c0c0 0%, #e8e8e8 50%, #c0c0c0 100%);
+        }
+
+        .egg-rainbow {
+            background: linear-gradient(135deg, #ff0000 0%, #ff7f00 16%, #ffff00 33%, #00ff00 50%, #0000ff 66%, #4b0082 83%, #9400d3 100%);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3), 0 0 25px rgba(255, 255, 255, 0.8);
+            animation: fall linear, rainbow-glow 2s ease-in-out infinite;
+        }
+
+        .egg-red {
+            background: radial-gradient(circle at 30% 20%, #ffecec 0%, #ff4b5c 35%, #a50011 80%);
+            box-shadow:
+                0 0 0 2px rgba(255, 99, 132, 0.9),
+                0 0 14px rgba(255, 0, 0, 0.95),
+                0 0 28px rgba(255, 0, 0, 0.7);
+            animation: fall linear, red-glow 1.3s ease-in-out infinite;
+        }
+
+        .egg-bomb {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: white;
+            background: radial-gradient(circle, #ff6b6b 0%, #c0392b 70%);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            border: 2px solid rgba(255,255,255,0.4);
+            animation: fall linear;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.3); }
+        }
+
+        @keyframes rainbow-glow {
+            0%, 100% { 
+                filter: brightness(1) saturate(1);
+                transform: scale(1) rotate(0deg);
+            }
+            50% { 
+                filter: brightness(1.4) saturate(1.5);
+                transform: scale(1.05) rotate(180deg);
+            }
+        }
+
+        @keyframes red-glow {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg) scale(1);
+                filter: brightness(1);
+            }
+            50% {
+                transform: translateY(0) rotate(10deg) scale(1.06);
+                filter: brightness(1.3);
+            }
+        }
+
+        .egg-pink {
+            background: linear-gradient(135deg, var(--color-accent-1) 0%, #ff8fb9 100%);
+        }
+
+        .egg-blue {
+            background: linear-gradient(135deg, var(--color-accent-3) 0%, #6fe6ff 100%);
+        }
+
+        .egg-green {
+            background: linear-gradient(135deg, var(--color-accent-4) 0%, #55efc4 100%);
+        }
+
+        .egg-yellow {
+            background: linear-gradient(135deg, var(--color-accent-2) 0%, #ffd93d 100%);
+        }
+
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--color-accent-1) 0%, #ff4757 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--color-accent-4) 0%, #26de81 100%);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .game-over {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            text-align: center;
+            z-index: 100;
+            display: none;
+        }
+
+        .game-over.show {
+            display: block;
+            animation: popIn 0.3s ease;
+        }
+
+        @keyframes popIn {
+            from {
+                transform: translate(-50%, -50%) scale(0.8);
+                opacity: 0;
+            }
+            to {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .game-over h2 {
+            color: var(--color-accent-1);
+            font-size: 2rem;
+            margin-bottom: 15px;
+        }
+
+        .game-over p {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: #666;
+        }
+
+        .final-score {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--color-accent-1);
+            margin: 20px 0;
+        }
+
+        .instructions {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            margin-top: 20px;
+            max-width: 600px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .instructions h3 {
+            color: var(--color-accent-1);
+            margin-bottom: 10px;
+        }
+
+        .instructions ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .instructions li {
+            padding: 5px 0;
+            color: #666;
+        }
+
+        .instructions li::before {
+            content: "🥚 ";
+            margin-right: 5px;
+        }
+
+        .start-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--color-bg-primary) 0%, var(--color-bg-secondary) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .start-screen-content {
+            max-width: 700px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .start-screen h1 {
+            font-size: 3rem;
+            color: var(--color-accent-1);
+            margin-bottom: 30px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.15);
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .rules-box {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            margin-bottom: 30px;
+            text-align: left;
+        }
+
+        .rules-box h2 {
+            color: var(--color-accent-1);
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .rules-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .rules-list li {
+            padding: 10px 0;
+            font-size: 1.1rem;
+            color: #333;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .rules-list li:last-child {
+            border-bottom: none;
+        }
+
+        .btn-large {
+            font-size: 1.5rem;
+            padding: 18px 50px;
+            animation: pulse-button 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-button {
+            0%, 100% { transform: scale(1); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+            50% { transform: scale(1.05); box-shadow: 0 6px 20px rgba(227, 6, 19, 0.4); }
+        }
+
+        @media (max-width: 640px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .game-container {
+                height: 400px;
+            }
+
+            .basket {
+                width: 70px;
+                height: 50px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="start-screen" id="startScreen">
+        <div class="start-screen-content">
+            <h1>🐰 Sparta Paas Challenge 🥚</h1>
+            
+            <div class="rules-box">
+                <h2>🏆 WIN EEN GESIGNEERD SPARTA SHIRT! 🏆</h2>
+                <p style="margin: 15px 0; font-size: 1.1rem; color: var(--color-accent-1); font-weight: bold;">
+                    Haal 1888+ punten, maak een screenshot en stuur deze via DM naar @sparta_rotterdam op Instagram!
+                </p>
+                
+                <h3 style="margin-top: 20px; margin-bottom: 15px; color: var(--color-accent-1);">Hoe te spelen:</h3>
+                <ul class="rules-list">
+                    <li>🖱️ Beweeg de mand met je muis of vinger</li>
+                    <li>🥚 Vang de vallende paaseieren</li>
+                    <li>🌈 Regenboog ei: <strong>+10 punten</strong></li>
+                    <li>🥇 Gouden ei: <strong>+5 punten</strong></li>
+                    <li>🥈 Zilveren ei: <strong>+2 punten</strong></li>
+                    <li>🎨 Gekleurde eieren: <strong>+1 punt</strong></li>
+                    <li>🔴 Rood ei: <strong>-5 punten & combo kwijt</strong></li>
+                    <li>💣 Bom: <strong>-5 punten & telt als gemist ei</strong></li>
+                    <li>💀🔄⚡ <strong>ONTWIJK negatieve power-ups!</strong></li>
+                    <li>❌ Mis niet meer dan 10 eieren!</li>
+                    <li>⚡ Elk level wordt sneller!</li>
+                    <li>🔥 Vang achter elkaar voor combo bonus!</li>
+                </ul>
+                
+                <p style="margin-top: 20px; font-size: 0.95rem; color: #666;">
+                    <strong>Powered by DL Logistics Group</strong>
+                </p>
+            </div>
+            
+            <button class="btn btn-primary btn-large" onclick="hideStartScreen()">
+                🎮 START GAME
+            </button>
+            
+            <div class="logo-container" style="margin-top: 30px;">
+                <img src="https://tse3.mm.bing.net/th/id/OIP.W7P8pgZSBehJIFlu4FAb7AAAAA?rs=1&pid=ImgDetMain&o=7&rm=3" alt="Sparta Rotterdam">
+                <img src="https://logistiek010.nl/app/uploads/2020/11/dl-logistics-2.png" alt="DL Logistics Group">
+            </div>
+        </div>
+    </div>
+
+    <div class="game-screen" id="gameScreen" style="display: none; flex-direction: column; align-items: center; width: 100%;">
+    <div class="header">
+        <h1>🐰 Sparta Paas Challenge 🥚</h1>
+    </div>
+
+    <div class="target-banner">
+        <h2>🏆 WIN EEN GESIGNEERD SPARTA SHIRT! 🏆</h2>
+        <p>Haal 1888+ punten, maak een screenshot en stuur deze via DM naar @sparta_rotterdam op Instagram!</p>
+        <p><strong>Powered by DL Logistics Group</strong></p>
+    </div>
+
+    <div class="stats">
+        <div class="stat-box">
+            <div class="stat-label">Score</div>
+            <div class="stat-value" id="score">0</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">Gemist</div>
+            <div class="stat-value" id="missed">0</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">Level</div>
+            <div class="stat-value" id="level">1</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">Doel</div>
+            <div class="stat-value" style="font-size: 1.4rem;">1888</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="game-container" id="gameContainer">
+        <div class="cloud cloud-1"></div>
+        <div class="cloud cloud-2"></div>
+        
+        <div class="combo-counter" id="comboCounter">COMBO x<span id="comboValue">0</span></div>
+        <div class="active-power" id="activePower"></div>
+        <div class="basket" id="basket"></div>
+        
+        <div class="game-over" id="gameOver">
+            <h2 id="gameOverTitle">🎉 Game Over! 🎉</h2>
+            <p>Je eindscore:</p>
+            <div class="final-score" id="finalScore">0</div>
+            <p>Level bereikt: <span id="finalLevel">1</span></p>
+            <div id="qualifiedMessage" style="display: none; margin: 20px 0; padding: 15px; background: #10ac84; color: white; border-radius: 12px;">
+                <h3>🎊 GEFELICITEERD! 🎊</h3>
+                <p style="margin: 10px 0;">Je hebt het doel behaald!</p>
+                <p style="font-size: 0.95rem;"><strong>Maak nu een screenshot van dit scherm en stuur deze via DM naar @sparta_rotterdam op Instagram om kans te maken op een gesigneerd Sparta shirt!</strong></p>
+            </div>
+            <button class="btn btn-primary" onclick="restartGame()">Opnieuw Spelen</button>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="btn btn-primary" id="startBtn" onclick="startGame()">Start Game</button>
+    </div>
+
+    <div class="logo-container">
+        <img src="https://tse3.mm.bing.net/th/id/OIP.W7P8pgZSBehJIFlu4FAb7AAAAA?rs=1&pid=ImgDetMain&o=7&rm=3" alt="Sparta Rotterdam">
+        <img src="https://logistiek010.nl/app/uploads/2020/11/dl-logistics-2.png" alt="DL Logistics Group">
+    </div>
+    </div>
+
+    <script>
+        let score = 0;
+        let missed = 0;
+        let level = 1;
+        let gameRunning = false;
+        let gamePaused = false;
+        let spawnInterval;
+        let powerUpInterval;
+        let eggs = [];
+        let powerUps = [];
+        let basketX = 0;
+        let combo = 0;
+        let comboTimer = null;
+        let activePowerUp = null;
+        let powerUpEndTime = 0;
+        const TARGET_SCORE = 1888;
+
+        const gameContainer = document.getElementById('gameContainer');
+        const basket = document.getElementById('basket');
+        const scoreDisplay = document.getElementById('score');
+        const missedDisplay = document.getElementById('missed');
+        const levelDisplay = document.getElementById('level');
+        const startBtn = document.getElementById('startBtn');
+        const gameOver = document.getElementById('gameOver');
+        const finalScore = document.getElementById('finalScore');
+        const finalLevel = document.getElementById('finalLevel');
+        const comboCounter = document.getElementById('comboCounter');
+        const comboValue = document.getElementById('comboValue');
+        const activePowerDisplay = document.getElementById('activePower');
+        const progressFill = document.getElementById('progressFill');
+        const qualifiedMessage = document.getElementById('qualifiedMessage');
+        const gameOverTitle = document.getElementById('gameOverTitle');
+
+        const eggTypes = [
+            { class: 'egg-rainbow', points: 10, probability: 0.01 },
+            { class: 'egg-gold', points: 5, probability: 0.08 },
+            { class: 'egg-silver', points: 2, probability: 0.12 },
+            { class: 'egg-red', points: -5, probability: 0.02, negative: true },
+            { class: 'egg-pink', points: 1, probability: 0.1925 },
+            { class: 'egg-blue', points: 1, probability: 0.1925 },
+            { class: 'egg-green', points: 1, probability: 0.1925 },
+            { class: 'egg-yellow', points: 1, probability: 0.1925 }
+        ];
+
+        const powerUpTypes = [
+            { class: 'power-up-slow', icon: '💀', type: 'sudden-death', duration: 10000, negative: true },
+            { class: 'power-up-magnet', icon: '🔄', type: 'reverse', duration: 8000, negative: true },
+            { class: 'power-up-double', icon: '⚡', type: 'speed', duration: 7000, negative: true }
+        ];
+
+        function getBasketPosition() {
+            return basket.getBoundingClientRect();
+        }
+
+        function moveBasket(e) {
+            if (!gameRunning || gamePaused) return;
+            
+            const containerRect = gameContainer.getBoundingClientRect();
+            let clientX;
+
+            if (e.type === 'touchmove') {
+                clientX = e.touches[0].clientX;
+            } else {
+                clientX = e.clientX;
+            }
+
+            let newX = clientX - containerRect.left - basket.offsetWidth / 2;
+            
+            if (activePowerUp === 'reverse') {
+                const centerX = containerRect.width / 2;
+                const offsetFromCenter = newX - centerX;
+                newX = centerX - offsetFromCenter;
+            }
+            
+            newX = Math.max(0, Math.min(newX, containerRect.width - basket.offsetWidth));
+            basket.style.left = newX + 'px';
+        }
+
+        gameContainer.addEventListener('mousemove', moveBasket);
+        gameContainer.addEventListener('touchmove', moveBasket);
+
+        function selectEggType() {
+            const random = Math.random();
+            let cumulative = 0;
+            
+            for (let type of eggTypes) {
+                cumulative += type.probability;
+                if (random <= cumulative) {
+                    return type;
+                }
+            }
+            return eggTypes[eggTypes.length - 1];
+        }
+
+        function createEgg() {
+            if (!gameRunning || gamePaused) return;
+
+            const eggType = selectEggType();
+
+            // Bom apart (optioneel als je later een egg-bomb in array zet)
+            if (eggType.class === 'egg-bomb') {
+                const bomb = document.createElement('div');
+                bomb.className = 'egg-bomb';
+                bomb.textContent = '💣';
+
+                const containerWidth = gameContainer.offsetWidth;
+                const randomX = Math.random() * (containerWidth - 40);
+                bomb.style.left = randomX + 'px';
+
+                let duration = Math.max(1500 - (level - 1) * 200, 600);
+                bomb.style.animationDuration = duration + 'ms';
+
+                bomb.dataset.points = -5;
+                bomb.dataset.isBomb = 'true';
+
+                gameContainer.appendChild(bomb);
+                eggs.push(bomb);
+                return;
+            }
+
+            const egg = document.createElement('div');
+            egg.className = 'egg ' + eggType.class;
+            egg.textContent = (eggType.points > 0 ? '+' : '') + eggType.points;
+            
+            const containerWidth = gameContainer.offsetWidth;
+            const randomX = Math.random() * (containerWidth - 40);
+            egg.style.left = randomX + 'px';
+            
+            let duration = Math.max(1500 - (level - 1) * 200, 600);
+            if (activePowerUp === 'speed') {
+                duration *= 0.4;
+            }
+            egg.style.animationDuration = duration + 'ms';
+            
+            egg.dataset.points = eggType.points;
+            if (eggType.negative) {
+                egg.dataset.negative = 'true';
+            }
+            
+            gameContainer.appendChild(egg);
+            eggs.push(egg);
+        }
+
+        function checkCollisions() {
+            if (!gameRunning || gamePaused) return;
+
+            const basketRect = basket.getBoundingClientRect();
+            const containerRect = gameContainer.getBoundingClientRect();
+
+            eggs.forEach((egg, index) => {
+                const eggRect = egg.getBoundingClientRect();
+                
+                if (eggRect.bottom >= containerRect.bottom) {
+                    const isRedEgg = egg.classList.contains('egg-red');
+                    const isBomb = egg.dataset.isBomb === 'true';
+
+                    egg.remove();
+                    eggs.splice(index, 1);
+
+                    // Rode eieren tellen niet mee als gemist; bom wel
+                    if (!isRedEgg) {
+                        missed++;
+                        missedDisplay.textContent = missed;
+
+                        const maxMissed = activePowerUp === 'sudden-death' ? 1 : 10;
+                        if (missed >= maxMissed) {
+                            endGame();
+                        }
+                    }
+                    return;
+                }
+                
+                if (
+                    eggRect.bottom >= basketRect.top &&
+                    eggRect.top <= basketRect.bottom &&
+                    eggRect.right >= basketRect.left &&
+                    eggRect.left <= basketRect.right
+                ) {
+                    let points = parseInt(egg.dataset.points || 0);
+                    const isRedEgg = egg.classList.contains('egg-red');
+                    const isBomb = egg.dataset.isBomb === 'true';
+
+                    if (isBomb) {
+                        score += points;
+                        scoreDisplay.textContent = score;
+                        updateProgress();
+                        showPointsPopup(points, eggRect.left, eggRect.top);
+                        combo = 0;
+                        comboCounter.classList.remove('show');
+                    } else if (isRedEgg) {
+                        score += points;
+                        scoreDisplay.textContent = score;
+                        updateProgress();
+                        showPointsPopup(points, eggRect.left, eggRect.top);
+                        combo = 0;
+                        comboCounter.classList.remove('show');
+                    } else {
+                        combo++;
+                        if (combo > 1) {
+                            const comboBonus = Math.floor(combo / 3);
+                            points += comboBonus;
+                            comboValue.textContent = combo;
+                            comboCounter.classList.add('show');
+                        }
+                        
+                        score += points;
+                        scoreDisplay.textContent = score;
+                        updateProgress();
+                        
+                        showPointsPopup(points, eggRect.left, eggRect.top);
+                        
+                        clearTimeout(comboTimer);
+                        comboTimer = setTimeout(() => {
+                            combo = 0;
+                            comboCounter.classList.remove('show');
+                        }, 2000);
+                    }
+                    
+                    egg.remove();
+                    eggs.splice(index, 1);
+                    
+                    if (score >= level * 350) {
+                        level++;
+                        levelDisplay.textContent = level;
+                        adjustDifficulty();
+                    }
+                }
+            });
+        }
+
+        function adjustDifficulty() {
+            clearInterval(spawnInterval);
+            const spawnRate = Math.max(650 - (level - 1) * 80, 250);
+            spawnInterval = setInterval(createEgg, spawnRate);
+        }
+
+        function createPowerUp() {
+            if (!gameRunning || gamePaused || Math.random() > 0.5) return;
+
+            const powerUpType = powerUpTypes[Math.floor(Math.random() * powerUpTypes.length)];
+            const powerUp = document.createElement('div');
+            powerUp.className = 'power-up ' + powerUpType.class;
+            powerUp.textContent = powerUpType.icon;
+            
+            const containerWidth = gameContainer.offsetWidth;
+            const randomX = Math.random() * (containerWidth - 45);
+            powerUp.style.left = randomX + 'px';
+            
+            const duration = Math.max(3000 - (level - 1) * 100, 2000);
+            powerUp.style.animationDuration = duration + 'ms';
+            
+            powerUp.dataset.type = powerUpType.type;
+            powerUp.dataset.duration = powerUpType.duration;
+            
+            gameContainer.appendChild(powerUp);
+            powerUps.push(powerUp);
+        }
+
+        function checkPowerUpCollisions() {
+            if (!gameRunning || gamePaused) return;
+
+            const basketRect = basket.getBoundingClientRect();
+            const containerRect = gameContainer.getBoundingClientRect();
+
+            powerUps.forEach((powerUp, index) => {
+                const powerUpRect = powerUp.getBoundingClientRect();
+                
+                if (powerUpRect.bottom >= containerRect.bottom) {
+                    powerUp.remove();
+                    powerUps.splice(index, 1);
+                    return;
+                }
+                
+                if (
+                    powerUpRect.bottom >= basketRect.top &&
+                    powerUpRect.top <= basketRect.bottom &&
+                    powerUpRect.right >= basketRect.left &&
+                    powerUpRect.left <= basketRect.right
+                ) {
+                    const type = powerUp.dataset.type;
+                    const duration = parseInt(powerUp.dataset.duration);
+                    
+                    activatePowerUp(type, duration);
+                    
+                    powerUp.remove();
+                    powerUps.splice(index, 1);
+                }
+            });
+        }
+
+        function activatePowerUp(type, duration) {
+            activePowerUp = type;
+            powerUpEndTime = Date.now() + duration;
+            
+            let message = '';
+            switch(type) {
+                case 'sudden-death':
+                    message = '💀 Sudden Death - 1 fout = game over!';
+                    break;
+                case 'reverse':
+                    message = '🔄 Omgekeerde besturing!';
+                    break;
+                case 'speed':
+                    message = '⚡ Extra snelle eieren!';
+                    break;
+            }
+            
+            activePowerDisplay.textContent = message;
+            activePowerDisplay.classList.add('show');
+            activePowerDisplay.style.background = 'rgba(227, 6, 19, 0.95)';
+            
+            setTimeout(() => {
+                activePowerUp = null;
+                activePowerDisplay.classList.remove('show');
+                activePowerDisplay.style.background = 'rgba(0,0,0,0.8)';
+            }, duration);
+        }
+
+        function showPointsPopup(points, x, y) {
+            const popup = document.createElement('div');
+            popup.className = 'points-popup';
+            popup.textContent = (points > 0 ? '+' : '') + points;
+            popup.style.left = x + 'px';
+            popup.style.top = y + 'px';
+            
+            gameContainer.appendChild(popup);
+            
+            setTimeout(() => {
+                popup.remove();
+            }, 1000);
+        }
+
+        function updateProgress() {
+            const percentage = Math.min((score / TARGET_SCORE) * 100, 100);
+            progressFill.style.width = percentage + '%';
+        }
+
+        function startGame() {
+            if (gameRunning) return;
+            
+            score = 0;
+            missed = 0;
+            level = 1;
+            eggs.forEach(egg => egg.remove());
+            eggs = [];
+            
+            scoreDisplay.textContent = score;
+            missedDisplay.textContent = missed;
+            levelDisplay.textContent = level;
+            
+            gameOver.classList.remove('show');
+            gameRunning = true;
+            gamePaused = false;
+            
+            startBtn.disabled = true;
+            startBtn.textContent = 'Bezig...';
+            
+            basketX = (gameContainer.offsetWidth - basket.offsetWidth) / 2;
+            basket.style.left = basketX + 'px';
+            
+            spawnInterval = setInterval(createEgg, 800);
+            powerUpInterval = setInterval(createPowerUp, 6000);
+            requestAnimationFrame(gameLoop);
+        }
+
+        function endGame() {
+            gameRunning = false;
+            gamePaused = false;
+            clearInterval(spawnInterval);
+            clearInterval(powerUpInterval);
+            
+            finalScore.textContent = score;
+            finalLevel.textContent = level;
+            
+            if (score >= TARGET_SCORE) {
+                gameOverTitle.textContent = '🎊 GEFELICITEERD! 🎊';
+                qualifiedMessage.style.display = 'block';
+            } else {
+                gameOverTitle.textContent = '🎉 Game Over! 🎉';
+                qualifiedMessage.style.display = 'none';
+            }
+            
+            gameOver.classList.add('show');
+            
+            startBtn.disabled = false;
+            startBtn.textContent = 'Start Game';
+        }
+
+        function restartGame() {
+            gameOver.classList.remove('show');
+            eggs.forEach(egg => egg.remove());
+            powerUps.forEach(powerUp => powerUp.remove());
+            eggs = [];
+            powerUps = [];
+            combo = 0;
+            activePowerUp = null;
+            comboCounter.classList.remove('show');
+            activePowerDisplay.classList.remove('show');
+            startGame();
+        }
+
+        function hideStartScreen() {
+            const startScreen = document.getElementById('startScreen');
+            const gameScreen = document.getElementById('gameScreen');
+            startScreen.style.display = 'none';
+            gameScreen.style.display = 'flex';
+            
+            basket.style.left = (gameContainer.offsetWidth - basket.offsetWidth) / 2 + 'px';
+        }
+
+        function gameLoop() {
+            if (!gameRunning || gamePaused) return;
+            
+            checkCollisions();
+            checkPowerUpCollisions();
+            requestAnimationFrame(gameLoop);
+        }
+
+        basket.style.left = (gameContainer.offsetWidth - basket.offsetWidth) / 2 + 'px';
+    </script>
+</body>
+</html>
